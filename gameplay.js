@@ -87,7 +87,7 @@ function updateNightUI(){
  if(b){b.hidden=true;b.setAttribute('aria-hidden','true')}
  const duct=$('ductShutter');if(duct)duct.classList.toggle('down',!!gateClosed);
 }
-function resetNightSystems(){noseCount=0;noseLast=0;clearTimeout(victoryTimer);stopVictoryFx();document.body.classList.remove('power-out');stopDoorKnocks();document.body.classList.remove('attacking');stopSpatialSounds();currentNight=selectedNight;gateClosed=false;ductDepth=0;ductAdvance=0;defenseTime=0;retreatGrace=0;dangerTime=0;}
+function resetNightSystems(){stopPhoneCall();noseCount=0;noseLast=0;clearTimeout(victoryTimer);stopVictoryFx();document.body.classList.remove('power-out');stopDoorKnocks();document.body.classList.remove('attacking');stopSpatialSounds();currentNight=selectedNight;gateClosed=false;ductDepth=0;ductAdvance=0;defenseTime=0;retreatGrace=0;dangerTime=0;}
 /* Victoria: pantalla negra, "5 AM" -> el 6 cae desde arriba, confeti y sonido de campanas + aplausos. Clic para saltar. */
 let vtTimers=[],vtRaf=0,vtAudioStop=null;
 function stopVictoryFx(){
@@ -217,3 +217,9 @@ document.addEventListener('click',e=>{
  if(!noseHit(e.clientX,e.clientY))return;
  e.stopPropagation();e.preventDefault();noseBoop();
 },true);
+
+/* Llamada del "chico del teléfono": solo noche 1, al entrar a la oficina. Se corta con el botón ☎. */
+const phoneCall=new Audio('recursos/audio/llamada_noche1.mp3');phoneCall.preload='auto';phoneCall.onended=stopPhoneCall;
+function startPhoneCall(){phoneCall.currentTime=0;phoneCall.muted=muted;phoneCall.play().then(()=>{$('phoneMuteBtn').hidden=false}).catch(()=>{})}
+function stopPhoneCall(){phoneCall.pause();$('phoneMuteBtn').hidden=true}
+document.getElementById('phoneMuteBtn').onclick=stopPhoneCall; // $ se define después, en index.html

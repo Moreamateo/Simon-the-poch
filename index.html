@@ -724,6 +724,7 @@ body.power-out.attacking::after{display:none}
 <div class="game-hud" id="gameHud">
  <div class="hud-clock"><span id="nightLabel">Noche 1</span><img class="hud-art" src="recursos/hud/SIMON_reloj_noche_fondo_transparente.png" alt="Noche 1"><strong id="hour">12 AM</strong><small id="nightTime">00:00 / 03:00</small></div>
  <div class="hud-power"><img class="hud-art" src="recursos/hud/SIMON_energia_uso_fondo_transparente.png" alt="Energía restante y uso"><span>POWER</span> <strong id="energy">100%</strong><div class="battery"><div id="batteryFill"></div></div><span id="usage" class="hud-usage">▮</span></div>
+ <button id="phoneMuteBtn" class="sound-btn" type="button" hidden aria-label="Cortar la llamada telefónica">☎ CORTAR</button>
  <button id="soundBtn" class="sound-btn" type="button" aria-label="Silenciar sonido">♪ ON</button>
 </div>
 <div class="sr-only" id="footerStatus">ESTADO: TURNO EN ESPERA</div>
@@ -1132,7 +1133,7 @@ function syncOfficeAmbience(){
   officeAmbienceSource.connect(officeAmbienceGain);officeAmbienceGain.connect(soundContext.destination);
   officeAmbienceGain.gain.value=0;officeAmbienceSource.start();
  }
- const volume=audible?.32:0;
+ const volume=audible?(phoneCall.paused?.32:.1):0; // baja el fondo mientras suena la llamada
  if(volume!==officeAmbienceVolume){officeAmbienceGain.gain.setTargetAtTime(volume,soundContext.currentTime,.12);officeAmbienceVolume=volume}
 }
 
@@ -1294,7 +1295,7 @@ function playSmoothJumpscare(){
 }
 let defeatTimer=null;
 function end(victory,reason){
- if(finished)return;
+ if(finished)return;stopPhoneCall();
  abortPhotoAnimations();finished=true;running=false;cancelAnimationFrame(raf);clearTimeout(defeatTimer);stopSpatialSounds();
  setMenuState(victory?'victory':'defeat',reason);
  if(victory){winNight()}
@@ -1418,7 +1419,7 @@ function noiseImpact(){
 }
 function beginGameUnderIntro(){if(!introStartedGame){introStartedGame=true;reset()}}
 function closeIntro(){if(!introActive)return;introActive=false;clearIntroTimers();introSequence.hidden=true;introSequence.className='intro-sequence phase-black';introStartedGame=false}
-function revealOffice(){if(!introActive)return;beginGameUnderIntro();introStage('reveal');introAfter(510,closeIntro)}
+function revealOffice(){if(!introActive)return;beginGameUnderIntro();if(selectedNight===1)startPhoneCall();introStage('reveal');introAfter(510,closeIntro)}
 function skipIntro(){if(!introActive)return;clearIntroTimers();revealOffice()}
 function playNewGameIntro(){
  if(introActive)return;
@@ -1459,7 +1460,7 @@ $('optionsCloseBtn').onclick=()=>{$('optionsPanel').hidden=true;beep(510,.05)};
 $('optionsSoundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'♪ OFF':'♪ ON';$('optionsSoundBtn').textContent=muted?'♪ SONIDO: OFF':'♪ SONIDO: ON';syncMenuMusic();if(!muted)beep(510,.07)};
 $('optionsNoiseBtn').onclick=()=>{document.body.classList.toggle('no-static');$('optionsNoiseBtn').textContent=document.body.classList.contains('no-static')?'▦ ESTÁTICA: OFF':'▦ ESTÁTICA: ON'};
 for(const name of ['left','right','light'])$(name+'Btn').onclick=()=>act(name);$('leftZone').onclick=()=>act('left');$('rightZone').onclick=()=>act('right');$('cameraZone').onclick=()=>act('camera',true);
-$('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'♪ OFF':'♪ ON';$('soundBtn').setAttribute('aria-label',muted?'Activar sonido':'Silenciar sonido');syncMenuMusic();if(!muted)beep(350,.09)};
+$('soundBtn').onclick=()=>{muted=!muted;$('soundBtn').textContent=muted?'♪ OFF':'♪ ON';$('soundBtn').setAttribute('aria-label',muted?'Activar sonido':'Silenciar sonido');syncMenuMusic();phoneCall.muted=muted;if(!muted)beep(350,.09)};
 /* Controles solo mouse/táctil en partida. */
 
 // Intenta reproducir al cargar; en iPhone/Android puede comenzar al primer toque.
