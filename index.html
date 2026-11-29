@@ -336,7 +336,9 @@ body.no-static .menu-gif-static{display:none!important}
 .camera-exit:focus-visible{outline:2px solid #e7ffd4;outline-offset:4px}
 @media(max-width:710px){.camera-screen .map-panel{top:auto;bottom:82px;right:3%;width:min(94vw,calc(100dvh - 155px))}.camera-exit{bottom:10px}}
 
-
+/* CAM 08: Simón está al fondo a la derecha de la foto, justo debajo del mapa; se corre el encuadre y se aclara para que se vea. */
+#roomBg[data-room="8"] img{filter:brightness(1.35)}
+@media(orientation:landscape){#roomBg[data-room="8"] img{transform:translateX(-30%)}}
 .camera-screen #mapImg{display:none}
 .camera-screen .hotspot{border:2px solid #e7ece5;color:white;text-shadow:0 1px 3px black;background:transparent;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:3px;font:700 clamp(10px,1.3vw,16px) monospace}
 .camera-screen .hotspot span{font-size:clamp(7px,.8vw,11px);line-height:1.1}
